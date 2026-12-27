@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Happy New Year, Kawlit</title>
+  <style>
+    :root {
+      --bg-deep: #09061d;
+      --bg-indigo: #140938;
+      --nebula-violet: rgba(109, 40, 217, 0.44);
+      --nebula-magenta: rgba(192, 38, 211, 0.30);
+      --surface: rgba(16, 11, 38, 0.86);
+      --surface-border: rgba(216, 180, 254, 0.24);
+      --text: #f8fafc;
+      --muted: #ddd6fe;
+      --accent: #f0abfc;
+      --gold: #fde047;
+      --paper: #f7f4ee;
+      --scroll-light: #f6e6c9;
+      --scroll-mid: #ebd0a2;
+      --scroll-dark: #cfa56c;
+      --ink: #2b1d12;
+      --font-serif: Georgia, "Times New Roman", Times, serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    /* Ensure HTML hidden always wins over grid/flex layout rules */
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(ellipse 78% 44% at 88% 16%, var(--nebula-magenta), transparent 65%),
+        radial-gradient(ellipse 82% 52% at 18% 62%, var(--nebula-violet), transparent 72%),
+        radial-gradient(ellipse 65% 40% at 55% 95%, rgba(126, 34, 206, 0.26), transparent 70%),
+        linear-gradient(135deg, var(--bg-deep) 0%, var(--bg-indigo) 55%, #0c0726 100%);
+      background-attachment: fixed;
+      font-family: var(--font-serif);
+      overflow-x: hidden;
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 40px 18px 110px;
+    }
+
+    .hero {
+      max-width: 560px;
+      margin: 0 auto 48px;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 22px;
+      padding: 30px 24px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      letter-spacing: 0.01em;
+    }
+
+    .countdown {
+      font-size: clamp(1.3rem, 3.8vw, 1.75rem);
+      font-weight: 700;
+      color: var(--gold);
+      margin: 12px 0 20px;
+      letter-spacing: 0.04em;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 24px;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), var(--accent));
+      color: #140938;
+    }
+
+    .music-note {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+
+    /* Desktop: long centered scroll flanked by 5 alternating Polaroids */
+    .letter-stage {
+      display: grid;
+      grid-template-columns: minmax(190px, 265px) minmax(320px, 650px) minmax(190px, 265px);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .scroll-wrap {
+      grid-column: 2;
+      filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.65));
+    }
+
+    .scroll-roll {
+      position: relative;
+      height: 54px;
+      border-radius: 28px;
+      background:
+        linear-gradient(
+          90deg,
+          #b88852 0%,
+          var(--scroll-light) 14%,
+          var(--scroll-mid) 48%,
+          #dfc08b 82%,
+          #a97946 100%
+        );
+      box-shadow:
+        inset 0 8px 12px rgba(255, 250, 236, 0.65),
+        inset 0 -9px 12px rgba(98, 62, 28, 0.34);
+    }
+
+    .scroll-roll::after {
+      content: "";
+      position: absolute;
+      right: -8px;
+      top: 10px;
+      bottom: 8px;
+      width: 24px;
+      border-radius: 0 12px 12px 0;
+      background: linear-gradient(180deg, #e7c996, var(--scroll-dark));
+      box-shadow: inset -2px 0 5px rgba(72, 43, 16, 0.35);
+      z-index: -1;
+    }
+
+    .scroll-roll-top {
+      margin-bottom: -14px;
+      z-index: 2;
+    }
+
+    .scroll-roll-bottom {
+      margin-top: -14px;
+      z-index: 2;
+    }
+
+    .scroll-body {
+      position: relative;
+      color: var(--ink);
+      background-color: var(--scroll-mid);
+      background-image:
+        radial-gradient(ellipse at 24% 18%, rgba(255, 250, 236, 0.72), transparent 58%),
+        radial-gradient(ellipse at 82% 72%, rgba(190, 146, 94, 0.22), transparent 62%),
+        linear-gradient(
+          90deg,
+          rgba(130, 89, 46, 0.24) 0%,
+          rgba(246, 230, 201, 0.35) 8%,
+          rgba(250, 238, 214, 0.25) 50%,
+          rgba(235, 208, 162, 0.25) 92%,
+          rgba(125, 85, 44, 0.26) 100%
+        );
+      padding: 46px 38px 46px;
+      clip-path: polygon(
+        1.2% 0%, 98.8% 0%,
+        98.2% 6%, 99.6% 12%, 98.5% 21%, 99.4% 33%, 98.1% 45%,
+        100% 54%, 98.3% 64%, 99.5% 76%, 98.2% 88%, 99.1% 100%,
+        0.9% 100%, 1.8% 89%, 0.4% 78%, 1.6% 66%, 0.2% 55%,
+        1.5% 43%, 0.5% 30%, 1.7% 18%, 0.4% 9%
+      );
+      box-shadow: inset 0 14px 22px rgba(120, 80, 40, 0.22), inset 0 -14px 22px rgba(120, 80, 40, 0.22);
+    }
+
+    .letter-card {
+      line-height: 1.84;
+      font-size: 1.03rem;
+    }
+
+    .letter-card p {
+      margin: 0 0 1.35em;
+      text-indent: 1.4em;
+    }
+
+    .letter-card p:first-child {
+      text-indent: 0;
+    }
+
+    .letter-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+      position: sticky;
+      top: 32px;
+    }
+
+    .side-left {
+      grid-column: 1;
+      padding-top: 12px;
+    }
+
+    .side-right {
+      grid-column: 3;
+      padding-top: 120px;
+    }
+
+    .polaroid {
+      background: var(--paper);
+      padding: 12px 12px 24px;
+      border-radius: 4px;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55);
+      width: 100%;
+      transform: rotate(var(--tilt, 0deg));
+    }
+
+    .polaroid video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      background: #09061d;
+      border-radius: 2px;
+    }
+
+    .tilt-l1 { --tilt: -4.5deg; }
+    .tilt-r1 { --tilt: 4.5deg; }
+    .tilt-l2 { --tilt: -3deg; }
+    .tilt-r2 { --tilt: 5.5deg; }
+    .tilt-l3 { --tilt: -5deg; }
+
+    /* Mobile: keep scroll readable at top, then show alternating Polaroids below */
+    @media (max-width: 960px) {
+      .letter-stage {
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+
+      .scroll-roll {
+        height: 42px;
+      }
+
+      .scroll-body {
+        padding: 34px 20px;
+        font-size: 0.99rem;
+      }
+
+      .side-column {
+        position: static;
+        padding-top: 0;
+        gap: 24px;
+        align-items: center;
+      }
+
+      .side-left { order: 2; }
+      .side-right { order: 3; }
+
+      .polaroid {
+        width: min(84vw, 310px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .polaroid { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <audio id="bgm" src="bgm.mp3" loop preload="metadata"></audio>
+
+  <main class="page">
+    <section class="hero">
+      <h1>New Year's Eve Greeting</h1>
+      <div id="countdown" class="countdown">Loading countdown...</div>
+      <div class="controls">
+        <button id="revealBtn" class="btn-primary" type="button" aria-expanded="false">
+          Reveal Message
+        </button>
+      </div>
+      <div id="musicNote" class="music-note">Tap Reveal Message to open, play clips, and start music.</div>
+    </section>
+
+    <div id="messages" class="letter-stage" hidden>
+      <!-- Alternating Polaroids: Left side (1, 3, 5) -->
+      <div class="side-column side-left">
+        <figure class="polaroid tilt-l1">
+          <video src="video1.mp4" muted loop playsinline preload="metadata"></video>
+        </figure>
+
+        <figure class="polaroid tilt-l2">
+          <video src="video3.mp4" muted loop playsinline preload="metadata"></video>
+        </figure>
+
+        <figure class="polaroid tilt-l3">
+          <video src="video5.mp4" muted loop playsinline preload="metadata"></video>
+        </figure>
+      </div>
+
+      <!-- Centered Long Message on Rolled Parchment Scroll -->
+      <div class="scroll-wrap">
+        <div class="scroll-roll scroll-roll-top" aria-hidden="true"></div>
+        <section class="scroll-body" aria-label="New Year Letter">
+          <article class="letter-card">
+            <p>As I write this letter, there is one thing that keeps my mind afloat. What is the thought process of the Universe to collide such alike minds?</p>
+
+            <p>Before I dive deeper into our friendship, let me tell you one thing. Did you know that after losing Jap, whom I considered my one and only existing best friend, it was so hard for me to choose another best friend? Talking about a best friend is a very personal thing to me. It is not as easy as everyone thinks. Back then, there was a time when I had considered someone as my best friend, but he ended up not considering me as one. The wound it cuts and the scar it left are as deep as how I perceive our friendship. Those memories flash in front of my eyes every time someone asks, "Who is your best friend?" I always don't know what to say and I don't know what to feel. It is not that I haven't moved forward from what I had experienced, but it is just that those things are still present and could happen to me all over again. For me, your best friend is your soulmate. Not romantically, but platonically. I do believe that soulmates do not only come from a romantic perspective, but rather it is someone who you shares your life with. It doesn't need to be perfect and consistent, but it needs to be genuine, guiding, and considerate. It is a title that challenges and tests time and fate itself. People can have as many friends as they want, but the one who stays even in the deepest of hell only deserves the title of one.</p>
+
+            <p>They say that growing up means protecting and prioritizing your peace over anything and everyone else. But as I grow older, I have realized that it wouldn't hurt if I let some distractions in, especially if it comes from the person that really needs my help and attention. Frankly, I will and always will be choosing myself over everyone else, but the moment someone else chooses me is the moment I will let them use my ears, mouth, heart, and mind. Being chosen to be the friend who listens and stays in their darkest moment is both a privilege and a curse. It is a privilege to be trusted with their situation, heart, and mind. It is a curse to also carry the weight of what they are feeling.</p>
+
+            <p>If no one would say it, I always will—I'm proud of you. I'm so proud of you. I'm proud of what you have achieved. I'm proud of what you have conquered. I'm proud of your growth. I'm proud of your patience and service. I'm proud of your continuous smile despite the life-shattering problems you have faced. What you have gone through is not for the weak. You were barely surviving without anyone noticing that you carry the weight of the world as you continue to spread happiness and positivity to other people. They may see how lively you are outside, but no one noticed your light inside of you diminishing slowly as you try to fight the demons inside your mind. That alone is a testament to how strong and how courageous you are as a person.</p>
+
+            <p>I'm actually really glad every time you get to experience new things that are not about your situation with your ex. It is refreshing to hear about your new endeavors that help you recover from what you have been through. I do hope that it continues and you won't turn around and go back to your miserable situation before. I know that you are still not done with everything, but I do hope you realize that you already did everything you could, and that is already enough reason to move forward in your life. Being stuck on the same loop would not change the course of your life toward where you want it to be. You are the captain of your ship, and I hope you will steer your life toward the best things there are. You have a bright life ahead if you lock in and focus on the things that contribute to growth, and I really hope you do.</p>
+
+            <p>Happy New Year, Kawlit! I may not be able to say it to you a million times, but let me tell you one thing—I am very much grateful for our friendship. I can't remember the exact moment our brains clicked, but I can still remember that the moment it started was genuine and full of happiness. Every single time I am included in your plan, every time you ask where I am, every time you pay for my meals, every time you consider my suggestions, every time you ask for my opinions, every time you ask me if I have already eaten so we could eat outside, every time you bring me home safely, every time you support me, every time you boost my confidence, every time you didn't think twice before helping me, every time you listen to my rants and unending academic and life problems, every time you validate my feelings, every time you stood beside me even when everyone walks away, every time you say frank words in front of me instead of behind my back. You may not have realized, but those "every times" have helped me become the person I am today. You contributed a lot to my life, especially in 2025 and 2026. Our friendship has been through a lot—the biggest ups and downs of our lives—yet we remain true to each other. We have already spent years of our lives, and yet I am still excited about what's ahead of us and what more there is to discover in our lives. Your win is my win, as much as my win is also your win. There are only a few who truly know and understand my existence, and you're one of them. The fact that you are not bothered or annoyed by my existence (maybe hmm) made me more appreciative of our friendship, really. I really hope and pray that you won't change—maybe for the better, yes—and continue to be an amazing person as you are. Always remember that you are loved, appreciated, and celebrated. I hope that your future children and wife will realize the impact you have made on the people around you. You are not just simply living; you are making an impression and permanent imprint on each other's lives. It all started with a simple act of service—bringing us to our homes safely. Considering us every time you want to decide something—you always include and consider the thoughts and opinions of others. Understanding every situation—whenever someone needs an ear to listen and a shoulder to lean on. Those gestures may seems small to you, but it is big to those people who you cast your act upon, us. You are a good person, Khefley, please continue to be one. I hope that in an alternate universe, I would also get the chance to meet a person who is as genuine as you are. To sum it all up, yes, I do consider you my best friend, and I hope you do consider me as one. You always ask me if it is okay for you to talk about your life problems all over again, and my answer will always be yes. Lending you my ears is my small gesture of passing around the favor you have given me. I know it is just a small act for me, but to you it is the biggest thing someone could give, especially during those moments when you feel drowned and need a hand to pull you out of the pit. I will always be the hand to pull you up and push you forward. I won't get tired of making myself available every time you need me as your companion because I know during those times you can't carry the weight of your problems anymore. I can do all of these things without a single problem and will be willing to do it all over again because you are one of my closest friends, the best one. So the next time you ask me if it is okay to spend time with you and lend you my ears, my answer will always be yes.</p>
+
+            <p>And to answer the question: What is the thought process of the Universe to collide such alike minds? I believe that the Universe did not just randomly select people to connect. It requires a deeper understanding of human nature and the cognitive function of each individual, and the Universe understands that both of our brains and souls are wired to be each other's support system whenever one needs one. This just proves that while people look for the person they want, the Universe gives them the person they need. I'm a firm believer that everything happens for a reason, and luckily, it happens that the collision of both minds creates a genuine connection that has stood the test of time, fate, and life itself.</p>
+          </article>
+        </section>
+        <div class="scroll-roll scroll-roll-bottom" aria-hidden="true"></div>
+      </div>
+
+      <!-- Alternating Polaroids: Right side (2, 4) -->
+      <div class="side-column side-right">
+        <figure class="polaroid tilt-r1">
+          <video src="video2.mp4" muted loop playsinline preload="metadata"></video>
+        </figure>
+
+        <figure class="polaroid tilt-r2">
+          <video src="video4.mp4" muted loop playsinline preload="metadata"></video>
+        </figure>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const target = new Date(2027, 0, 1, 0, 0, 0).getTime();
+    const countdownEl = document.getElementById("countdown");
+    const revealBtn = document.getElementById("revealBtn");
+    const messagesEl = document.getElementById("messages");
+    const musicNote = document.getElementById("musicNote");
+    const bgm = document.getElementById("bgm");
+    const videos = Array.from(document.querySelectorAll("video"));
+
+    function updateCountdown() {
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        countdownEl.textContent = "Happy New Year!";
+        return;
+      }
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      countdownEl.textContent = `${days}d ${hours}h ${mins}m ${secs}s`;
+    }
+
+    revealBtn.addEventListener("click", async () => {
+      const isHidden = messagesEl.hasAttribute("hidden");
+      if (isHidden) {
+        messagesEl.removeAttribute("hidden");
+        revealBtn.setAttribute("aria-expanded", "true");
+        revealBtn.textContent = "Hide Message";
+        videos.forEach((v) => v.play().catch(() => {}));
+
+        try {
+          await bgm.play();
+          musicNote.textContent = "Background music playing.";
+        } catch {
+          musicNote.textContent = "Could not play bgm.mp3 — check the file in new-year-greeting.";
+        }
+      } else {
+        messagesEl.setAttribute("hidden", "");
+        revealBtn.setAttribute("aria-expanded", "false");
+        revealBtn.textContent = "Reveal Message";
+        videos.forEach((v) => v.pause());
+        bgm.pause();
+        musicNote.textContent = "Tap Reveal Message to open, play clips, and start music.";
+      }
+    });
+
+    const canvas = document.getElementById("starfield");
+    const ctx = canvas.getContext("2d");
+
+    function drawStars() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const count = Math.min(260, Math.floor((w * h) / 6500));
+      for (let i = 0; i < count; i++) {
+        const x = Math.random() * w;
+        const y = Math.random() * h;
+        const r = Math.random() < 0.12 ? 1.8 : Math.random() * 1.15 + 0.35;
+        const isViolet = Math.random() < 0.25;
+        ctx.fillStyle = isViolet
+          ? `rgba(232, 121, 249, ${0.45 + Math.random() * 0.5})`
+          : `rgba(248, 250, 252, ${0.45 + Math.random() * 0.55})`;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+    drawStars();
+    window.addEventListener("resize", drawStars);
+  </script>
+</body>
+</html>
